@@ -12,6 +12,7 @@
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/Statistic.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/ADT/Triple.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAsmInfo.h"
@@ -1024,7 +1025,7 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
         if (true) {
           const llvm::MCAssembler &Assembler = Layout.getAssembler();
           const llvm::MCContext &Ctx = Assembler.getContext();
-          const auto arch = Ctx.getTargetTriple().getArch();
+          const auto Arch = Ctx.getTargetTriple().getArch();
           unsigned offset = fragOffset + Fixup.getOffset();
           DEBUG_WITH_TYPE("binbench",
                           dbgs() << "MCAssembler::layout - Fixup offset "
@@ -1056,7 +1057,7 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
               std::tie(jtEntryKind, jtEntrySize, JTEs) =
                   MAI->getBC()->getJumpTableTargetEntry(
                       Fixup.getSymbolRefFixupName());
-              if (arch != 38) {
+              if (Arch != Triple::x86_64) {
                 numJTEntries = JTEs.size();
               }
               DEBUG_WITH_TYPE("binbench",
@@ -1097,13 +1098,13 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
                                 << offset << " fixup name " << SymName << "\n");
             if (SymName.find(JTPrefix) != std::string::npos &&
                 !Fixup.getIsJumpTableRef() && SymName.length() > 13 &&
-                arch == 38) {
+                Arch == Triple::x86_64) {
               MAI->getBC()->incrementJTE(
                   SymName.substr(JTPrefix.length() + 8,
                                  SymName.length() - JTPrefix.length() - 8));
               DEBUG_WITH_TYPE("binbench",
                               dbgs()
-                                  << "arch " << arch << "incrementJTE with "
+                                  << "arch " << Arch << "incrementJTE with "
                                   << SymName.substr(JTPrefix.length() + 8,
                                                     SymName.length() -
                                                         JTPrefix.length() - 8)
@@ -1154,7 +1155,7 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
                                      << "\n");
               if (SymName.find(JTPrefix) != std::string::npos &&
                   !Fixup.getIsJumpTableRef() && SymName.length() > 13 &&
-                  arch == 38) {
+                  Arch == Triple::x86_64) {
                 MAI->getBC()->incrementJTE(
                     SymName.substr(JTPrefix.length() + 8,
                                    SymName.length() - JTPrefix.length() - 8));

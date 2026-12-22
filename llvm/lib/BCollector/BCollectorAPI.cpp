@@ -129,7 +129,7 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
                                  MCSectionELF &ELFSec) {
   const llvm::MCAssembler &Assembler = Layout.getAssembler();
   const llvm::MCContext &Ctx = Assembler.getContext();
-  const auto arch = Ctx.getTargetTriple().getArch();
+  const auto Arch = Ctx.getTargetTriple().getArch();
   unsigned totalOffset = 0, totalFixups = 0, totalAlignSize = 0, prevMBB = 0;
   int MFID, MBBID, prevMFID = -1;
   std::string prevID, canFallThrough;
@@ -143,7 +143,7 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
     // MCRelaxableFragment or MCAlignFragment Corner case: MCDataFragment
     // with no instruction - just skip it
     if (isa<MCDataFragment>(MCF) && MCF.hasInstructions()) {
-      if (arch != 16) {
+      if (Arch != Triple::mips) {
         totalOffset = MCF.getOffset(); // MIPS ??
       }
       // The offset we get here in incorrect for MIPS so we rely on our
