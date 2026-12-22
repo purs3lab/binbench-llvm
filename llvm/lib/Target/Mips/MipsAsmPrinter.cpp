@@ -327,42 +327,6 @@ void MipsAsmPrinter::emitInstruction(const MachineInstr *MI) {
     MCInst TmpInst0;
     MCInstLowering.Lower(&*I, TmpInst0);
 
-    // std::vector<std::string> Preds;
-    // std::vector<std::string> Succs;
-    // // LLVM_DEBUG(dbgs() << "Successors: ");
-    // auto succs = I->getParent()->successors();
-    // for (auto succ = succs.begin(); succ != succs.end(); succ++) {
-    //   // LLVM_DEBUG(dbgs() << (*succ)->getNumber() << "\n");
-    //   unsigned SMBBID = (*succ)->getNumber();
-    //   unsigned SMFID = (*succ)->getParent()->getFunctionNumber();
-    //   std::string SID = std::to_string(SMFID) + "_" + std::to_string(SMBBID);
-    //   Succs.push_back(SID);
-    // }
-    // // LLVM_DEBUG(dbgs() << "\n");
-    // // LLVM_DEBUG(dbgs() << "Predecessors: ");
-    // auto preds = I->getParent()->predecessors();
-    // for (auto pred = preds.begin(); pred != preds.end(); pred++) {
-    //   // LLVM_DEBUG(dbgs() << (*pred)->getNumber() << "\n");
-    //   unsigned PMBBID = (*pred)->getNumber();
-    //   unsigned PMFID = (*pred)->getParent()->getFunctionNumber();
-    //   std::string PID = std::to_string(PMFID) + "_" + std::to_string(PMBBID);
-    //   Preds.push_back(PID);
-    // }
-    // // LLVM_DEBUG(dbgs() << "\n");
-    // const MachineBasicBlock *MBBa = I->getParent();
-    // unsigned MBBID = MBBa->getNumber();
-    // unsigned MFID = MBBa->getParent()->getFunctionNumber();
-    // unsigned funcsize = MBBa->getParent()->size();
-    // std::string FunctionName = MBBa->getParent()->getName().str();
-    // std::string ID = std::to_string(MFID) + "_" + std::to_string(MBBID);
-
-    // TmpInst0.setParentID(ID);
-    // TmpInst0.setFunctionID(std::to_string(MFID));
-    // TmpInst0.setFunctionName(FunctionName);
-    // TmpInst0.setFunctionSize(funcsize);
-    // TmpInst0.setSuccs(ID, Succs);
-    // TmpInst0.setPreds(ID, Preds);
-
     setMetaDataMips(&(*I), &TmpInst0);
     EmitToStreamer(*OutStreamer, TmpInst0);
   } while ((++I != E) && I->isInsideBundle()); // Delay slot check

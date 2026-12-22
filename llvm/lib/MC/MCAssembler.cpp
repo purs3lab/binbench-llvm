@@ -63,7 +63,6 @@ using namespace llvm;
 namespace llvm {
 class MCSectionELF;
 class MCSubtargetInfo;
-// class BCollector;
 }
 
 
@@ -837,7 +836,6 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
     errs() << "assembler backend - pre-layout\n--\n";
     dump();
   });
-  // LLVM_DEBUG(dbgs() << "BasicBlock Info:" << "\n");
   // Koo - Collect what we need once layout has been finalized
   const MCAsmInfo *MAI = Layout.getAssembler().getContext().getAsmInfo();
   const MCObjectFileInfo *MOFI =
@@ -853,12 +851,9 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
   // Vidush: This just looks like printing, commenting this for now.
   /*for (MCSection &Sec : Layout.getAssembler()) {
     MCSectionELF &ELFSec = reinterpret_cast<MCSectionELF &>(Sec);
-    // MCSection &ELFSec = Sec;
     std::string sectionName = ELFSec.getSectionName().str();
     if (sectionName.find(".text") == 0) {
       LLVM_DEBUG(dbgs() << "Basic Blocks in .text: " <<"\n");
-      // const MCAsmInfo *MAI = Layout.getAssembler().getContext().getAsmInfo();
-      // BC->updateMetadata(MAI);
       for (MCFragment &MCF : Sec) {
         if (MCF.hasInstructions() && isa<MCDataFragment>(MCF)) {
           for (std::string ID : MCF.getAllMBBs()) {
@@ -921,7 +916,6 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
   for (MCSection &Sec : *this) {
     for (MCFragment &Frag : Sec) {
       // Koo
-      //MCSection &ELFSec = Sec;
       MCSectionELF &ELFSec = reinterpret_cast<MCSectionELF &>(Sec);
       std::string secName = ELFSec.getSectionName().str();
       unsigned layoutOrder = ELFSec.getLayoutOrder();
@@ -957,8 +951,6 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
           alignSize = computeFragmentSize(Layout, Frag);
           MAI->getBC()->updateByteCounter(ID, alignSize, 0, /*isAlign=*/true,
                                           /*isInline=*/false);
-          // MAI->updateByteCounter(ID, 0, 0, /*isAlign=*/true,
-          //                         /*isInline=*/false);
         }
       }
       ArrayRef<MCFixup> Fixups;
@@ -1038,7 +1030,6 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
                           dbgs() << "MCAssembler::layout - Fixup offset "
                                  << offset << "value: "
                                  << "\n");
-          // Fixup.getValue()->dump();
 
           unsigned derefSize = 0;
           // getBackend().getFixupKindLog2Size(Fixup.getKind()); XXXAKUL
@@ -1068,10 +1059,6 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
               if (arch != 38) {
                 numJTEntries = JTEs.size();
               }
-              // DEBUG_WITH_TYPE("binbench",
-              //                 dbgs() << "MCAssembler::layout - JT entry "
-              //                        << jtEntryKind << " " << jtEntrySize
-              //                        << " " << numJTEntries << " fixup name  " << Fixup.getSymbolRefFixupName() << "\n");
               DEBUG_WITH_TYPE("binbench",
                               dbgs() << "MCAssembler::layout - Fixup offset "
                                      << offset << " fixup name "

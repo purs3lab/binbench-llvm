@@ -807,7 +807,6 @@ void DwarfUnit::constructSubprogramArguments(DIE &Buffer, DITypeRefArray Args) {
   // Akul  - XXX: This is just how indexing works, verified with gdb
   for (unsigned i = 1, N = Args.size(); i < N; ++i) {
     const DIType *Ty = Args[i];
-    // TM.getMCSubtargetInfo()->addArgSize(Ty->getSizeInBits());
     if (!Ty) {
       assert(i == N-1 && "Unspecified parameter must be the last argument");
       createAndAddDIE(dwarf::DW_TAG_unspecified_parameters, Buffer);
@@ -1294,15 +1293,12 @@ void DwarfUnit::applySubprogramAttributes(const DISubprogram *SP, DIE &SPDie,
 
   if (nargs < 0)
     nargs = -1;
-  // MSI->setNArgs(nargs);
   auto FuncName = SP->getName().str();
 
   // funcName must be unique
   if (FuncName.length() == 0)
     FuncName = "func_" + std::to_string(SP->getLine());
 
-  // auto funcID = SP->getFunction()->getFunction()->getFunctionNumber();
-  // MAI->getFC()->setNumArgs(funcName, nargs);
   MAI->getFC()->updateArgDetails(FuncName, nargs);
 
   // Akul : XXX Stay consistant with how you iterate Args.size()

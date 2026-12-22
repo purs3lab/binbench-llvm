@@ -130,7 +130,6 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
   const llvm::MCAssembler &Assembler = Layout.getAssembler();
   const llvm::MCContext &Ctx = Assembler.getContext();
   const auto arch = Ctx.getTargetTriple().getArch();
-  // DEBUG_WITH_TYPE("binbench", dbgs() << "Arch: " << arch << "\n");
   unsigned totalOffset = 0, totalFixups = 0, totalAlignSize = 0, prevMBB = 0;
   int MFID, MBBID, prevMFID = -1;
   std::string prevID, canFallThrough;
@@ -163,7 +162,6 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
           MBBSize = MAI->getBC()->MachineBasicBlocks[ID].TotalSizeInBytes;
           numFixups = MAI->getBC()->MachineBasicBlocks[ID].NumFixUps;
           alignSize = MAI->getBC()->MachineBasicBlocks[ID].Alignments;
-          // MBBType = MAI->getBC()->MachineBasicBlocks[ID].BBType;
 
           if (tmpSN.length() > 0)
             continue;
@@ -190,7 +188,6 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
           totalFixups += numFixups;
           totalAlignSize += alignSize;
           // Akul: MIPSFIX: Debug HERE
-          // LLVM_DEBUG(dbgs() << "Debug alignSize: " << alignSize << " \n");
           // DEBUG_WITH_TYPE("binbench", dbgs() << ID << " Offset " <<
           // totalOffset << " MBBSize: " << MBBSize << "\n");
           countedMBBs.insert(ID);
@@ -239,7 +236,6 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
           MAI->getBC()->updateSeenFuncs(MFID);
         }
         // Update the MBB offset, MF Size and section name accordingly
-        // std::get<1>(MAI->MachineBasicBlocks[ID]) += (fragOff + prevMBB);
         MAI->getBC()->MachineBasicBlocks[ID].Offset = totalOffset;
         prevMBB += MBBSize - alignSize;
         totalOffset += MBBSize - alignSize;

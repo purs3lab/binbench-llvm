@@ -665,7 +665,6 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
   }
   // FUNC_ARGS_TODO : propogate func arg changes
   const auto &MSI = Assembler.getContext().getSubtargetInfo();
-  // std::string ID = MSI->getParentID();
   std::string ID = Inst.getParentID();
   // Add the fixups and data.
   for (auto &Fixup : Fixups) {
@@ -768,8 +767,6 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
   MAI->getBC()->setPreds(ID, preds);
   unsigned size, offset, fixups, alignments, type, Nargs;
   std::string sectionName;
-  // std::tie(size, offset, fixups, alignments, type, Nargs, sectionName, preds,
-  // succs) = MAI->MachineBasicBlocks[ID];
   size = MAI->getBC()->MachineBasicBlocks[ID].TotalSizeInBytes;
   offset = MAI->getBC()->MachineBasicBlocks[ID].Offset;
   fixups = MAI->getBC()->MachineBasicBlocks[ID].NumFixUps;

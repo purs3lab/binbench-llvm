@@ -207,7 +207,6 @@ MCInst &setMetaDataAArch64(const MachineInstr *MI, MCInst *Inst) {
   const MachineBasicBlock *MBBa = MI->getParent();
   using IteratorTypeSucc = MachineBasicBlock::const_succ_iterator;
   for (IteratorTypeSucc Succ = MBBa->succ_begin(); Succ != MBBa->succ_end(); Succ++) {
-    // LLVM_DEBUG(dbgs() << (*succ)->getNumber() << "\n");
     unsigned SMBBID = (*Succ)->getNumber();
     unsigned SMFID = (*Succ)->getParent()->getFunctionNumber();
     const std::string &SID =

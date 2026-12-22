@@ -1108,7 +1108,6 @@ CodeGenVTables::GenerateClassData(const CXXRecordDecl *RD) {
     CGM.getCXXABI().emitVirtualInheritanceTables(RD);
 
   CGM.getCXXABI().emitVTableDefinitions(*this, RD);
-  // auto MAI = CGM.TargetMachine->getAsmInfo();
   // AKULXXX Can intercept here
 }
 

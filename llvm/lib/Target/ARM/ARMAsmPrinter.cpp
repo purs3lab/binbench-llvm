@@ -1087,22 +1087,12 @@ void ARMAsmPrinter::emitJumpTableInsts(const MachineInstr *MI) {
     const MCExpr *MBBSymbolExpr = MCSymbolRefExpr::create(MBB->getSymbol(),
                                                           OutContext);
     // If this isn't a TBB or TBH, the entries are direct branch instructions.
-    // LLVM_DEBUG(dbgs() << "MIOp:" << TmpInst.getOpcode()
-    //                   << " MI:" << TM.getMCInstrInfo()->getName(TmpInst.getOpcode())
-    //                   << " MBB:" << MI->getParent()->getNumber()
-    //                   << " MF:" << MI->getMF()->getName() << "\n");
 
     MCInst TmpInst = MCInstBuilder(ARM::t2B)
         .addExpr(MBBSymbolExpr)
         .addImm(ARMCC::AL)
         .addReg(0).setMetaData(MI);
 
-    // TmpInst.setParentID(ID);
-    // TmpInst.setFunctionID(std::to_string(MFID));
-    // TmpInst.setFunctionName(FunctionName);
-    // TmpInst.setFunctionSize(funcsize);
-    // TmpInst.setSuccs(ID, Succs);
-    // TmpInst.setPreds(ID, Preds);
     EmitToStreamer(*OutStreamer, TmpInst);
   }
 }
