@@ -270,9 +270,6 @@ public:
   void setFixupCtr(unsigned numFixups) const { fixupCtr = numFixups; }
   unsigned getFixupCtr() const { return fixupCtr; }
 
-  // Koo: Set the parent ID of this MCInst: "MFID_MBBID"
-  // const std::string getParent() const { return parentID; }
-
   void print(raw_ostream &OS, const MCRegisterInfo *RegInfo = nullptr) const;
   void dump() const;
 

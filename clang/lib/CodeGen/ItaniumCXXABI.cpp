@@ -50,8 +50,6 @@ class ItaniumCXXABI : public CodeGen::CGCXXABI {
   llvm::SmallVector<std::pair<const VarDecl *, llvm::Function *>, 8>
       ThreadWrappers;
 
-  // llvm::TargetMachine TM;
-
 protected:
   bool UseARMMethodPtrABI;
   bool UseARMGuardVarABI;
@@ -667,7 +665,6 @@ CGCallee ItaniumCXXABI::EmitLoadOfMemberFunctionPointer(
                   llvm::dbgs() << "VtableName: " << VTable->getName() << "\n");
   DEBUG_WITH_TYPE("binbench", llvm::dbgs()
                                   << "VTableOffset: " << VTableOffset << "\n");
-  // DEBUG_WITH_TYPE("binbench", llvm::dbgs() << "Num Entires: " << VTable->);
   // Check the address of the function pointer if CFI on member function
   // pointers is enabled.
   llvm::Constant *CheckSourceLocation;

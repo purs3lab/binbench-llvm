@@ -365,7 +365,6 @@ void MachineFunction::RenumberBlocks(MachineBasicBlock *MBB) {
 //        b) MachineFunctionPass::BranchFolderPass::runOnMachineFunction()
 void MachineFunction::RecordMachineJumpTableInfo(MachineJumpTableInfo *MJTI) {
   const std::vector<MachineJumpTableEntry> &JT = MJTI->getJumpTables();
-  // auto JTTs = Ctx.getAsmInfo()->getBC()->JumpTableTargets;
   if (!JT.empty()) {
     const MachineModuleInfo &MMI = this->getMMI();
     const MCObjectFileInfo *MOFI = MMI.getMCObjectFileInfo();
@@ -608,10 +607,6 @@ LLVM_DUMP_METHOD void MachineFunction::dump() const {
   print(dbgs());
 }
 #endif
-
-// StringRef MachineFunction::getName() const {
-//   return getFunction().getName();
-// }
 
 void MachineFunction::print(raw_ostream &OS, const SlotIndexes *Indexes) const {
   OS << "# Machine code for function " << getName() << ": ";

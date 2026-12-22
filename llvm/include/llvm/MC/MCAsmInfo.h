@@ -628,7 +628,6 @@ public:
   void updateByteCounter(std::string id, unsigned emittedBytes,
                          unsigned numFixups, bool isAlign,
                          bool isInline) const {
-    // std::string id = std::to_string(fnid) + "_" + std::to_string(bbid);
     // Create the tuple for the MBB
     if (MachineBasicBlocks.count(id) == 0) {
       std::vector<std::string> succs;
@@ -669,9 +668,6 @@ public:
   void setPreds(std::string id, std::vector<std::string> preds) const {
     std::get<7>(MachineBasicBlocks[id]) = preds;
   }
-
-  // void setFunctionName(std::string id, std::string name) {
-  // }
 
   void setFunctionid(std::string id) { latestFunctionID = id; }
 

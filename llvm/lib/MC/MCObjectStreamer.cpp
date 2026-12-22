@@ -508,7 +508,6 @@ void MCObjectStreamer::emitInstToFragment(const MCInst &Inst,
   // [Note] At this point MCRelaxableFragment has not been relaxed yet
   //        Thus updateByteCounter() collect the final bytes at MCAssembler::relaxInstruction()
   //        after it determines the need of the instruction relaxation and have it done.
-  // errs() << "MCObjectStreamer::EmitInstToData " << Code.size() << "B, STI: " << STI.getByteCtr() << "B\n";
   IF->getInst().setByteCtr(Code.size());
   IF->getInst().setFixupCtr(1);
 }

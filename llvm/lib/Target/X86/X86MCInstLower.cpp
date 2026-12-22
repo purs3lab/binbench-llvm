@@ -2689,47 +2689,6 @@ void X86AsmPrinter::emitInstruction(const MachineInstr *MI) {
   MCInst TmpInst;
   MCInstLowering.Lower(MI, TmpInst);
 
-  // Akul
-
-  /*
-  LLVM_DEBUG(dbgs() << "MIOp:" << TmpInst.getOpcode()
-                    << " MI:" << TM.getMCInstrInfo()->getName(TmpInst.getOpcode())
-                    << " MBB:" << MI->getParent()->getNumber()
-                    << " MF:" << MI->getMF()->getName() << "\n");
-
-  std::set<std::string> Preds;
-  std::set<std::string> Succs;
-  unsigned op = TmpInst.getOpcode();
-  LLVM_DEBUG(dbgs() << "Successors: ");
-  auto succs = MI->getParent()->successors();
-  for (auto succ = succs.begin(); succ != succs.end(); succ++) {
-    LLVM_DEBUG(dbgs() << (*succ)->getNumber() << "\n");
-    unsigned SMBBID = (*succ)->getNumber();
-    unsigned SMFID = (*succ)->getParent()->getFunctionNumber();
-    std::string SID = std::to_string(SMFID) + "_" + std::to_string(SMBBID);
-    Succs.insert(SID);
-  }
-  LLVM_DEBUG(dbgs() << "\n");
-  LLVM_DEBUG(dbgs() << "Predecessors: ");
-  auto preds = MI->getParent()->predecessors();
-  for (auto pred = preds.begin(); pred != preds.end(); pred++) {
-    LLVM_DEBUG(dbgs() << (*pred)->getNumber() << "\n");
-    unsigned PMBBID = (*pred)->getNumber();
-    unsigned PMFID = (*pred)->getParent()->getFunctionNumber();
-    std::string PID = std::to_string(PMFID) + "_" + std::to_string(PMBBID);
-    Preds.insert(PID);
-  }
-  LLVM_DEBUG(dbgs() << "\n");
-  unsigned funcsize = MBB->getParent()->size();
-  std::string FunctionName = MBB->getParent()->getName().str();
-  TmpInst.setParentID(ID);
-  TmpInst.setFunctionID(std::to_string(MFID));
-  TmpInst.setFunctionName(FunctionName);
-  TmpInst.setFunctionSize(funcsize);
-  TmpInst.setSuccs(ID, Succs);
-  TmpInst.setPreds(ID, Preds);
-
-*/
   const MachineBasicBlock *MBB = MI->getParent();
   unsigned MBBID = MBB->getNumber();
   unsigned MFID = MBB->getParent()->getFunctionNumber();
@@ -2737,11 +2696,6 @@ void X86AsmPrinter::emitInstruction(const MachineInstr *MI) {
   // Koo [Note] While converting MachineInstr into MCInst, it is essential to maintain
   //            its parent MF and MBB because MCStreamer and MCAssembler do not care
   //            them any more semantically. After this phase, fragment and section govern.
-  // const MachineBasicBlock *MBB = MI->getParent();
-  // unsigned MBBID = MBB->getNumber();
-  // unsigned MFID = MBB->getParent()->getFunctionNumber();
-  // std::string ID = std::to_string(MFID) + "_" + std::to_string(MBBID);
-  // TmpInst.setParentID(ID);
 
   // Koo [Note] Simple hack: both MF and MAI can be accessible, thus update fallThrough here.
   const MCAsmInfo *MAI = TM.getMCAsmInfo();

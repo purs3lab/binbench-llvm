@@ -868,31 +868,27 @@ DIE *DwarfCompileUnit::constructVariableDIEImpl(const DbgVariable &DV,
     TRI->getOffsetOpcodes(Offset, Ops);
     // Handle non basic type variables differently.
 
-    // intrumented
+    // Record local variables for the ground truth.
     const auto &MAI = TM.getMCAsmInfo();
     const auto &FuncName = Asm->MF->getFunction().getName().str();
 
     const auto *Var = DV.getVariable();
 
-    if (Var->getArg() <= 0) {
-
-      auto VarType = DV.getVariable()->getType()->getName().str();
-
-      if (VarType == "") {
-        VarType = MAI->getFC()->checkDIType(DV.getVariable()->getType());
-      }
+    if (Var->getArg() == 0) {
+      std::string VarType = Var->getType()->getName().str();
+      if (VarType.empty())
+        VarType = MAI->getFC()->checkDIType(Var->getType());
 
       DEBUG_WITH_TYPE("binbench",
-                      dbgs() << DV.getVariable()->getName()
+                      dbgs() << Var->getName()
                              << " Type: " << VarType << " Size: "
-                             << DV.getVariable()->getType()->getSizeInBits()
+                             << Var->getType()->getSizeInBits()
                              << " Offset: " << Offset.getFixed() << "\n");
 
       MAI->getFC()->addLocalVariable(
-          FuncName, DV.getVariable()->getName().str(), VarType,
-          Offset.getFixed(), DV.getVariable()->getType()->getSizeInBits());
+          FuncName, Var->getName().str(), VarType, Offset.getFixed(),
+          Var->getType()->getSizeInBits());
     }
-    // end intrumented
 
     // According to
     // https://docs.nvidia.com/cuda/archive/10.0/ptx-writers-guide-to-interoperability/index.html#cuda-specific-dwarf
@@ -1393,7 +1389,6 @@ void DwarfCompileUnit::createAbstractEntity(const DINode *Node,
   if (isa<const DILocalVariable>(Node)) {
     Entity = std::make_unique<DbgVariable>(cast<const DILocalVariable>(Node),
                                            nullptr /* IA */);
-    ;
     DU->addScopeVariable(Scope, cast<DbgVariable>(Entity.get()));
   } else if (isa<const DILabel>(Node)) {
     Entity =

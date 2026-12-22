@@ -626,7 +626,6 @@ public:
   const Function &getFunction() const { return F; }
 
   /// getName - Return the name of the corresponding LLVM function.
-  // StringRef getName() const;
   StringRef getName() const { return getFunction().getName(); }
 
   /// getFunctionNumber - Return a unique ID for the current function.
