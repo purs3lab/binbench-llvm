@@ -63,6 +63,7 @@ public:
 
   BMachineFunctionInfo() {
     TotalSizeInBytes = 0;
+    NumArgs = 0;
     FunctionName = "";
   }
   virtual ~BMachineFunctionInfo() {}
