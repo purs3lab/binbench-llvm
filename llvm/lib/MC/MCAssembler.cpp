@@ -1127,6 +1127,9 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
                   dataRelSecCtr++;
                 prevLayoutOrder = layoutOrder;
               }
+              MAI->getBC()->FixupsDataRel.push_back(std::make_tuple(
+                  offset, derefSize, IsPCRel, fixupParentID, SymbolRefFixupName,
+                  isNewDataRelSection, secName, numJTEntries, jtEntrySize));
             }
 
             else {
@@ -1140,9 +1143,6 @@ void MCAssembler::layout(MCAsmLayout &Layout) {
                   dataSecCtr++;
                 prevLayoutOrder = layoutOrder;
               }
-              MAI->getBC()->FixupsDataRel.push_back(std::make_tuple(
-                  offset, derefSize, IsPCRel, fixupParentID, SymbolRefFixupName,
-                  isNewDataRelSection, secName, numJTEntries, jtEntrySize));
               std::string JTPrefix = ".LJTI";
               auto mcExpr = Fixup.getValue();
               std::string SymName;
