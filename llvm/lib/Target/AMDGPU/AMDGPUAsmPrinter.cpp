@@ -100,11 +100,10 @@ AMDGPUAsmPrinter::AMDGPUAsmPrinter(TargetMachine &TM,
       HSAMetadataStream.reset(new HSAMD::MetadataStreamerV4());
     }
   }
-
 }
 
 MCInst &setMetaDataAMDGPU(const MachineInstr *MI, MCInst *Inst) {
-    return setMetaDataX86(MI, Inst);
+  return setMetaDataX86(MI, Inst);
 }
 
 StringRef AMDGPUAsmPrinter::getPassName() const {

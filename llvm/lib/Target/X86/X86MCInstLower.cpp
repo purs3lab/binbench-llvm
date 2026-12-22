@@ -134,7 +134,8 @@ void X86AsmPrinter::EmitAndCountInstruction(MCInst &Inst) {
   SMShadowTracker.count(Inst, getSubtargetInfo(), CodeEmitter.get());
 }
 
-void X86AsmPrinter::EmitAndCountMetaInstruction(const MachineInstr *MI, MCInst &Inst) {
+void X86AsmPrinter::EmitAndCountMetaInstruction(const MachineInstr *MI,
+                                                MCInst &Inst) {
   OutStreamer->emitMetaInstruction(MI, Inst, getSubtargetInfo());
   SMShadowTracker.count(Inst, getSubtargetInfo(), CodeEmitter.get());
 }
@@ -2688,7 +2689,7 @@ void X86AsmPrinter::emitInstruction(const MachineInstr *MI) {
   MCInst TmpInst;
   MCInstLowering.Lower(MI, TmpInst);
 
-  // Akul 
+  // Akul
 
   /*
   LLVM_DEBUG(dbgs() << "MIOp:" << TmpInst.getOpcode()
@@ -2734,7 +2735,7 @@ void X86AsmPrinter::emitInstruction(const MachineInstr *MI) {
   unsigned MFID = MBB->getParent()->getFunctionNumber();
   std::string ID = std::to_string(MFID) + "_" + std::to_string(MBBID);
   // Koo [Note] While converting MachineInstr into MCInst, it is essential to maintain
-  //            its parent MF and MBB because MCStreamer and MCAssembler do not care 
+  //            its parent MF and MBB because MCStreamer and MCAssembler do not care
   //            them any more semantically. After this phase, fragment and section govern.
   // const MachineBasicBlock *MBB = MI->getParent();
   // unsigned MBBID = MBB->getNumber();
@@ -2745,7 +2746,7 @@ void X86AsmPrinter::emitInstruction(const MachineInstr *MI) {
   // Koo [Note] Simple hack: both MF and MAI can be accessible, thus update fallThrough here.
   const MCAsmInfo *MAI = TM.getMCAsmInfo();
   if (MAI->canMBBFallThrough.count(ID) == 0)
-     MAI->canMBBFallThrough[ID] = MF->canMBBFallThrough[ID];
+    MAI->canMBBFallThrough[ID] = MF->canMBBFallThrough[ID];
   MAI->latestParentID = ID;
 
   LLVM_DEBUG(dbgs() << "\n");
@@ -2765,5 +2766,5 @@ void X86AsmPrinter::emitInstruction(const MachineInstr *MI) {
     return;
   }
 
-  EmitAndCountMetaInstruction(MI,TmpInst);
+  EmitAndCountMetaInstruction(MI, TmpInst);
 }
