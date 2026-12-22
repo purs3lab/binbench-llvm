@@ -808,7 +808,7 @@ void CodeGenVTables::addVTableComponent(ConstantArrayBuilder &builder,
     if (useRelativeLayout()) {
       return addRelativeComponent(
           builder, fnPtr, vtableAddressPoint, vtableHasLocalLinkage,
-          component.getKind() == VTableComponent::CK_CompleteDtorPointer); 
+          component.getKind() == VTableComponent::CK_CompleteDtorPointer);
     } else
       return builder.add(llvm::ConstantExpr::getBitCast(fnPtr, CGM.Int8PtrTy));
   }
@@ -847,9 +847,12 @@ void CodeGenVTables::createVTableInitializer(ConstantStructBuilder &builder,
     size_t vtableStart = layout.getVTableOffset(vtableIndex);
     size_t numVtables = layout.getNumVTables();
     auto vtableSize = layout.getVTableSize(vtableIndex);
-    DEBUG_WITH_TYPE("binbench", llvm::dbgs() << " VTABLE OFFSET: " << vtableStart << "\n");
-    DEBUG_WITH_TYPE("binbench", llvm::dbgs() << " Num Vtables: " << numVtables << "\n");
-    DEBUG_WITH_TYPE("binbench", llvm::dbgs() << " VTable Size " << vtableSize << "\n");
+    DEBUG_WITH_TYPE("binbench",
+                    llvm::dbgs() << " VTABLE OFFSET: " << vtableStart << "\n");
+    DEBUG_WITH_TYPE("binbench", llvm::dbgs()
+                                    << " Num Vtables: " << numVtables << "\n");
+    DEBUG_WITH_TYPE("binbench", llvm::dbgs()
+                                    << " VTable Size " << vtableSize << "\n");
     // TODO: Get no. of entries, that's all we need
     size_t vtableEnd = vtableStart + layout.getVTableSize(vtableIndex);
     for (size_t componentIndex = vtableStart; componentIndex < vtableEnd;
