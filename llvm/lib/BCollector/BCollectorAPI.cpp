@@ -129,7 +129,7 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
                                  MCSectionELF &ELFSec) {
   const llvm::MCAssembler &Assembler = Layout.getAssembler();
   const llvm::MCContext &Ctx = Assembler.getContext();
-  const auto Arch = Ctx.getTargetTriple().getArch();
+  const Triple &TT = Ctx.getTargetTriple();
   unsigned totalOffset = 0, totalFixups = 0, totalAlignSize = 0, prevMBB = 0;
   int MFID, MBBID, prevMFID = -1;
   std::string prevID, canFallThrough;
@@ -143,11 +143,12 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
     // MCRelaxableFragment or MCAlignFragment Corner case: MCDataFragment
     // with no instruction - just skip it
     if (isa<MCDataFragment>(MCF) && MCF.hasInstructions()) {
-      if (Arch != Triple::mips) {
-        totalOffset = MCF.getOffset(); // MIPS ??
-      }
-      // The offset we get here in incorrect for MIPS so we rely on our
-      // own arithmetic
+      // On MIPS a basic block can continue into the next data fragment, so the
+      // fragment offset can be too low for the next block. The running total
+      // can also be too low, because it skips alignment padding.
+      unsigned FragmentOffset = MCF.getOffset();
+      totalOffset =
+          TT.isMIPS() ? std::max(totalOffset, FragmentOffset) : FragmentOffset;
 
       // Update the MBB offset and MF Size for all collected MBBs in the MF
       for (std::string ID : MCF.getAllMBBs()) {
