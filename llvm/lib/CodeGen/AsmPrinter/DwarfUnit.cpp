@@ -1285,34 +1285,11 @@ void DwarfUnit::applySubprogramAttributes(const DISubprogram *SP, DIE &SPDie,
   // Add a return type. If this is a type like a C/C++ void type we don't add a
   // return type.
   const auto &MAI = TM.getMCAsmInfo();
-  int NumArgs = Args.size();
   std::string FuncName = SP->getName().str();
 
   // FuncName must be unique.
   if (FuncName.empty())
     FuncName = "func_" + std::to_string(SP->getLine());
-
-  MAI->getFC()->updateArgDetails(FuncName, NumArgs);
-
-  // Element 0 is the return type, so the arguments start at 1.
-  for (int I = 1; I < NumArgs; ++I) {
-    const DIType *Arg = Args[I];
-    if (!Arg)
-      continue;
-    uint64_t ArgSize = Arg->getSizeInBits();
-    if (ArgSize == 0)
-      DEBUG_WITH_TYPE("binbench", dbgs() << "Found arg with size 0 in "
-                                         << FuncName << "\n");
-
-    std::string ArgType = Arg->getName().str();
-    if (ArgType.empty())
-      ArgType = MAI->getFC()->checkDIType(Arg);
-
-    MAI->getFC()->addArgSizes(FuncName, ArgSize);
-    MAI->getFC()->updateArgTypes(FuncName, ArgType);
-    DEBUG_WITH_TYPE("binbench",
-                    dbgs() << "Found arg with type " << ArgType << "\n");
-  }
 
   if (Args.size())
     if (const auto &Ty = Args[0])
