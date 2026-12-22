@@ -282,7 +282,6 @@ public:
   /// Flag a function symbol as the target of a .thumb_func directive.
   void setIsThumbFunc(const MCSymbol *Func) { ThumbFuncs.insert(Func); }
 
-
   // Koo
   void setObjTmpName(const StringRef tmpFileName) {
     reorderTmpFile = tmpFileName.str();

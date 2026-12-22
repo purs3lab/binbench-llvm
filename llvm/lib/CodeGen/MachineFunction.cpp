@@ -77,13 +77,11 @@
 
 #include "LiveDebugValues/LiveDebugValues.h"
 
-
 //Koo
 #include "llvm/MC/MCObjectFileInfo.h"
 #include <map>
 #include <tuple>
 #include <string>
-
 
 using namespace llvm;
 
@@ -370,13 +368,14 @@ void MachineFunction::RecordMachineJumpTableInfo(MachineJumpTableInfo *MJTI) {
   // auto JTTs = Ctx.getAsmInfo()->getBC()->JumpTableTargets;
   if (!JT.empty()) {
     const MachineModuleInfo &MMI = this->getMMI();
-    const MCObjectFileInfo* MOFI = MMI.getMCObjectFileInfo();
+    const MCObjectFileInfo *MOFI = MMI.getMCObjectFileInfo();
 
-    if (!MOFI) return;
+    if (!MOFI)
+      return;
 
     // Walk through all Jump Tables in this Machine Function
     for (unsigned JTI = 0, e = JT.size(); JTI != e; ++JTI) {
-      const std::vector<MachineBasicBlock*> &JTBBs = JT[JTI].MBBs;
+      const std::vector<MachineBasicBlock *> &JTBBs = JT[JTI].MBBs;
       unsigned MFID = this->getFunctionNumber();
 
       // Key: <MachineFunctionIdx_JumpTableIdx>
@@ -384,7 +383,9 @@ void MachineFunction::RecordMachineJumpTableInfo(MachineJumpTableInfo *MJTI) {
           std::to_string(MFID) + "_" + std::to_string(JTI);
       std::list<std::string> JTEntries;
       // Walk through all Jump Table Entries (MBBs) to get targets
-      DEBUG_WITH_TYPE("binbench", dbgs() << "MJTKey: " << MJTKey << "Size " << std::to_string(JTBBs.size()) << "\n");
+      DEBUG_WITH_TYPE("binbench", dbgs()
+                                      << "MJTKey: " << MJTKey << "Size "
+                                      << std::to_string(JTBBs.size()) << "\n");
       for (unsigned ii = 0, ee = JTBBs.size(); ii != ee; ++ii) {
         unsigned MBBID = JTBBs[ii]->getNumber();
         JTEntries.push_back(std::to_string(MFID) + "_" + std::to_string(MBBID));
@@ -393,7 +394,8 @@ void MachineFunction::RecordMachineJumpTableInfo(MachineJumpTableInfo *MJTI) {
       // Value: <(EntryKind, EntrySize, Entries[MFID_MBBID])>
       unsigned EntryKind = MJTI->getEntryKind();
       unsigned EntrySize = MJTI->getEntrySize(this->getDataLayout());
-      Ctx.getAsmInfo()->getBC()->updateJumpTableTargets(MJTKey, EntryKind, EntrySize, JTEntries);
+      Ctx.getAsmInfo()->getBC()->updateJumpTableTargets(MJTKey, EntryKind,
+                                                        EntrySize, JTEntries);
     }
   }
 }

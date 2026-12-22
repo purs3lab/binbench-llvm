@@ -327,7 +327,6 @@ void MipsAsmPrinter::emitInstruction(const MachineInstr *MI) {
     MCInst TmpInst0;
     MCInstLowering.Lower(&*I, TmpInst0);
 
-
     // std::vector<std::string> Preds;
     // std::vector<std::string> Succs;
     // // LLVM_DEBUG(dbgs() << "Successors: ");
@@ -1296,13 +1295,15 @@ void MipsAsmPrinter::EmitSled(const MachineInstr &MI, SledKind Kind) {
   EmitToStreamer(*OutStreamer, MCInstBuilder(Mips::BEQ)
                                    .addReg(Mips::ZERO)
                                    .addReg(Mips::ZERO)
-                                   .addExpr(TargetExpr).setMetaData(&MI));
+                                   .addExpr(TargetExpr)
+                                   .setMetaData(&MI));
 
   for (int8_t I = 0; I < NoopsInSledCount; I++)
     EmitToStreamer(*OutStreamer, MCInstBuilder(Mips::SLL)
                                      .addReg(Mips::ZERO)
                                      .addReg(Mips::ZERO)
-                                     .addImm(0).setMetaData(&MI));
+                                     .addImm(0)
+                                     .setMetaData(&MI));
 
   OutStreamer->emitLabel(Target);
 

@@ -663,8 +663,10 @@ CGCallee ItaniumCXXABI::EmitLoadOfMemberFunctionPointer(
     VTableOffset = Builder.CreateZExt(VTableOffset, CGM.PtrDiffTy);
   }
 
-  DEBUG_WITH_TYPE("binbench", llvm::dbgs() << "VtableName: " << VTable->getName() << "\n");
-  DEBUG_WITH_TYPE("binbench", llvm::dbgs() << "VTableOffset: " << VTableOffset << "\n");
+  DEBUG_WITH_TYPE("binbench",
+                  llvm::dbgs() << "VtableName: " << VTable->getName() << "\n");
+  DEBUG_WITH_TYPE("binbench", llvm::dbgs()
+                                  << "VTableOffset: " << VTableOffset << "\n");
   // DEBUG_WITH_TYPE("binbench", llvm::dbgs() << "Num Entires: " << VTable->);
   // Check the address of the function pointer if CFI on member function
   // pointers is enabled.
@@ -1736,7 +1738,7 @@ void ItaniumCXXABI::emitVTableDefinitions(CodeGenVTables &CGVT,
       CGM.GetAddrOfRTTIDescriptor(CGM.getContext().getTagDeclType(RD));
 
   // Create and set the initializer.
-  // auto MAI = 
+  // auto MAI =
   ConstantInitBuilder builder(CGM);
   auto components = builder.beginStruct();
   CGVT.createVTableInitializer(components, VTLayout, RTTI,

@@ -1096,7 +1096,8 @@ public:
   virtual void emitAddrsig() {}
   virtual void emitAddrsigSym(const MCSymbol *Sym) {}
 
-  virtual void emitMetaInstruction(const MachineInstr *MI, MCInst &Inst, const MCSubtargetInfo &STI);
+  virtual void emitMetaInstruction(const MachineInstr *MI, MCInst &Inst,
+                                   const MCSubtargetInfo &STI);
   /// Emit the given \p Instruction into the current section.
   virtual void emitInstruction(const MCInst &Inst, const MCSubtargetInfo &STI);
 

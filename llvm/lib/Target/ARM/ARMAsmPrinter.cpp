@@ -1092,7 +1092,6 @@ void ARMAsmPrinter::emitJumpTableInsts(const MachineInstr *MI) {
     //                   << " MBB:" << MI->getParent()->getNumber()
     //                   << " MF:" << MI->getMF()->getName() << "\n");
 
-
     MCInst TmpInst = MCInstBuilder(ARM::t2B)
         .addExpr(MBBSymbolExpr)
         .addImm(ARMCC::AL)
@@ -1472,7 +1471,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
 
     assert(Subtarget->hasV4TOps());
     EmitToStreamer(*OutStreamer, MCInstBuilder(ARM::BX)
-      .addReg(MI->getOperand(0).getReg()).setMetaData(MI));
+                                     .addReg(MI->getOperand(0).getReg())
+                                     .setMetaData(MI));
     return;
   }
   case ARM::tBX_CALL: {
@@ -1819,7 +1819,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                      .addReg(MI->getOperand(1).getReg())
                                      // Add predicate operands.
                                      .addImm(ARMCC::AL)
-                                     .addReg(0).setMetaData(MI));
+                                     .addReg(0)
+                                     .setMetaData(MI));
     return;
   }
   case ARM::tTBB_JT:
@@ -1839,7 +1840,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                        .addImm(1)
                                        // Add predicate operands.
                                        .addImm(ARMCC::AL)
-                                       .addReg(0).setMetaData(MI));
+                                       .addReg(0)
+                                       .setMetaData(MI));
 
     if (Base == ARM::PC) {
       // TBB [base, idx] =
@@ -1862,7 +1864,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                        .addReg(Base)
                                        // Add predicate operands.
                                        .addImm(ARMCC::AL)
-                                       .addReg(0).setMetaData(MI));
+                                       .addReg(0)
+                                       .setMetaData(MI));
 
       unsigned Opc = Is8Bit ? ARM::tLDRBi : ARM::tLDRHi;
       EmitToStreamer(*OutStreamer, MCInstBuilder(Opc)
@@ -1871,7 +1874,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                        .addImm(Is8Bit ? 4 : 2)
                                        // Add predicate operands.
                                        .addImm(ARMCC::AL)
-                                       .addReg(0).setMetaData(MI));
+                                       .addReg(0)
+                                       .setMetaData(MI));
     } else {
       // TBB [base, idx] =
       //    LDRB idx, [base, idx] ; or LDRH if TBH
@@ -1885,7 +1889,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                        .addReg(Idx)
                                        // Add predicate operands.
                                        .addImm(ARMCC::AL)
-                                       .addReg(0).setMetaData(MI));
+                                       .addReg(0)
+                                       .setMetaData(MI));
     }
 
     EmitToStreamer(*OutStreamer, MCInstBuilder(ARM::tLSLri)
@@ -1895,7 +1900,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                      .addImm(1)
                                      // Add predicate operands.
                                      .addImm(ARMCC::AL)
-                                     .addReg(0).setMetaData(MI));
+                                     .addReg(0)
+                                     .setMetaData(MI));
 
     OutStreamer->emitLabel(GetCPISymbol(MI->getOperand(3).getImm()));
     EmitToStreamer(*OutStreamer, MCInstBuilder(ARM::tADDhirr)
@@ -1904,7 +1910,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                      .addReg(Idx)
                                      // Add predicate operands.
                                      .addImm(ARMCC::AL)
-                                     .addReg(0).setMetaData(MI));
+                                     .addReg(0)
+                                     .setMetaData(MI));
     return;
   }
   case ARM::tBR_JTr:
@@ -1922,7 +1929,7 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
     // Add 's' bit operand (always reg0 for this)
     if (Opc == ARM::MOVr)
       TmpInst.addOperand(MCOperand::createReg(0));
-    
+
     setMetaDataARM(MI, &TmpInst);
     EmitToStreamer(*OutStreamer, TmpInst);
     return;
@@ -2165,7 +2172,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                        .addImm(0)
                                        // Predicate.
                                        .addImm(ARMCC::AL)
-                                       .addReg(0).setMetaData(MI));
+                                       .addReg(0)
+                                       .setMetaData(MI));
     } else {
       // If the calling code might use either R7 or R11 as
       // frame pointer register, restore it into both.
@@ -2238,7 +2246,8 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                        .addImm(0)
                                        // Predicate.
                                        .addImm(ARMCC::AL)
-                                       .addReg(0).setMetaData(MI));
+                                       .addReg(0)
+                                       .setMetaData(MI));
     } else {
       // If the calling code might use either R7 or R11 as
       // frame pointer register, restore it into both.
@@ -2278,21 +2287,24 @@ void ARMAsmPrinter::emitInstruction(const MachineInstr *MI) {
                                      .addImm(0)
                                      // Predicate
                                      .addImm(ARMCC::AL)
-                                     .addReg(0).setMetaData(MI));
+                                     .addReg(0)
+                                     .setMetaData(MI));
     EmitToStreamer(*OutStreamer, MCInstBuilder(ARM::t2LDRi12)
                                      .addReg(ARM::SP)
                                      .addReg(SrcReg)
                                      .addImm(8)
                                      // Predicate
                                      .addImm(ARMCC::AL)
-                                     .addReg(0).setMetaData(MI));
+                                     .addReg(0)
+                                     .setMetaData(MI));
     EmitToStreamer(*OutStreamer, MCInstBuilder(ARM::t2LDRi12)
                                      .addReg(ARM::PC)
                                      .addReg(SrcReg)
                                      .addImm(4)
                                      // Predicate
                                      .addImm(ARMCC::AL)
-                                     .addReg(0).setMetaData(MI));
+                                     .addReg(0)
+                                     .setMetaData(MI));
     return;
   }
   case ARM::PATCHABLE_FUNCTION_ENTER:

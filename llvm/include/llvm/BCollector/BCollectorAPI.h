@@ -19,8 +19,7 @@
 #include "llvm/BCollector/BCollectorTypes.h"
 #include <iomanip>
 #include <string>
-#include <algorithm>  // required for std::find
-
+#include <algorithm> // required for std::find
 
 namespace llvm {
 
@@ -32,7 +31,7 @@ public:
   BCollectorUtils *utils; ///< Utility class for BCollector
 
   MBBCONTAINER
-      MachineBasicBlocks; ///< Information about all machine basic blocks.
+  MachineBasicBlocks; ///< Information about all machine basic blocks.
 
   MFCONTAINER MachineFunctions; ///< Information about all machine functions.
 
@@ -73,7 +72,9 @@ public:
   }
   
   //map of Jump table entries and their corresponding targets
-  mutable std::map<std::string, std::tuple<unsigned, unsigned, std::list<std::string>>> JumpTableTargets;
+  mutable std::map<std::string,
+                   std::tuple<unsigned, unsigned, std::list<std::string>>>
+      JumpTableTargets;
   std::string FixupParentID;
   bool isJumpTableRef = false;
   std::string SymbolRefFixupName;
@@ -191,11 +192,11 @@ public:
   }
 
   void incrementJTE(const std::string &Key) const {
-    for (auto& item : FixupsText) {
-        if (std::get<4>(item) == Key) {
-            std::get<7>(item)++; 
-            break; 
-        }
+    for (auto &item : FixupsText) {
+      if (std::get<4>(item) == Key) {
+        std::get<7>(item)++;
+        break;
+      }
     }
   }
 
@@ -387,20 +388,21 @@ public:
   void addVTableEntry(const std::string &classname, const std::string &entry) {
     const auto &it = vTables.find(classname);
     if (it == vTables.end()) {
-        std::list<std::string> newList {entry};
-        vTables[classname] = newList;
+      std::list<std::string> newList{entry};
+      vTables[classname] = newList;
     } else {
-        auto &entries_list = vTables[classname];
-        if (std::find(entries_list.begin(), entries_list.end(), entry) == entries_list.end()) {
-            entries_list.push_back(entry);
-        }
+      auto &entries_list = vTables[classname];
+      if (std::find(entries_list.begin(), entries_list.end(), entry) ==
+          entries_list.end()) {
+        entries_list.push_back(entry);
+      }
     }
   }
 
   /// @brief Get collected function metadata object.
   MFCONTAINER &getMFs() { return MachineFunctions; }
 
-  auto &getCG() {return CallGraphInfo;}
+  auto &getCG() { return CallGraphInfo; }
 
   /// @brief To set the number of arguments for a function internally and for
   /// debugging.

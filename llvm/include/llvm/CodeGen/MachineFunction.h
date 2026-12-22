@@ -627,9 +627,7 @@ public:
 
   /// getName - Return the name of the corresponding LLVM function.
   // StringRef getName() const;
-  StringRef getName() const {
-    return getFunction().getName();
-  }
+  StringRef getName() const { return getFunction().getName(); }
 
   /// getFunctionNumber - Return a unique ID for the current function.
   unsigned getFunctionNumber() const { return FunctionNumber; }
@@ -687,11 +685,9 @@ public:
   /// does already exist, allocate one.
   MachineJumpTableInfo *getOrCreateJumpTableInfo(unsigned JTEntryKind);
 
-
   // Koo Akul
   void RecordMachineJumpTableInfo(MachineJumpTableInfo *MJTI);
   mutable std::map<std::string, bool> canMBBFallThrough;
-
 
   /// getConstantPool - Return the constant pool object for the current
   /// function.

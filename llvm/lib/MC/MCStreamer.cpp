@@ -1133,9 +1133,10 @@ void MCStreamer::visitUsedExpr(const MCExpr &Expr) {
   }
 }
 
-void MCStreamer::emitMetaInstruction(const MachineInstr *MI, MCInst &Inst, const MCSubtargetInfo &STI) {
-    setGenMetaData(MI, &Inst);
-    emitInstruction(Inst, STI);
+void MCStreamer::emitMetaInstruction(const MachineInstr *MI, MCInst &Inst,
+                                     const MCSubtargetInfo &STI) {
+  setGenMetaData(MI, &Inst);
+  emitInstruction(Inst, STI);
 }
 
 void MCStreamer::emitInstruction(const MCInst &Inst, const MCSubtargetInfo &) {

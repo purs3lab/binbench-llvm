@@ -59,8 +59,7 @@ using namespace llvm;
 namespace llvm {
 class MCSectionELF;
 class MCSubtargetInfo;
-}
-
+} // namespace llvm
 
 MCELFStreamer::MCELFStreamer(MCContext &Context,
                              std::unique_ptr<MCAsmBackend> TAB,
@@ -73,8 +72,8 @@ bool MCELFStreamer::isBundleLocked() const {
   return getCurrentSectionOnly()->isBundleLocked();
 }
 
-// Koo 
-// Akul 
+// Koo
+// Akul
 void MCELFStreamer::EmitRand() {
   MCSection *Rand = getAssembler().getContext().getELFSection(
       ".gt", ELF::SHT_PROGBITS, ELF::SHF_STRINGS, 1);
@@ -581,12 +580,11 @@ static void CheckBundleSubtargets(const MCSubtargetInfo *OldSTI,
 }
 
 // Koo: Convert int into hex (0x00abcdef)
-template<typename T>
-std::string hexlify(T i) {
-    std::stringbuf buf;
-    std::ostream os(&buf);
-    os << "0x" << std::setfill('0') << std::setw(sizeof(T) * 2) << std::hex << i;
-    return buf.str();
+template <typename T> std::string hexlify(T i) {
+  std::stringbuf buf;
+  std::ostream os(&buf);
+  os << "0x" << std::setfill('0') << std::setw(sizeof(T) * 2) << std::hex << i;
+  return buf.str();
 }
 
 void MCELFStreamer::emitInstToData(const MCInst &Inst,
@@ -678,7 +676,8 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
     std::string SymName;
 
     // FIXME: This is obviously not a good implementation this way but...
-    if (FixupExpr->getKind() == MCExpr::SymbolRef || FixupExpr->getKind() == MCExpr::Binary) {
+    if (FixupExpr->getKind() == MCExpr::SymbolRef ||
+        FixupExpr->getKind() == MCExpr::Binary) {
       std::string JTPrefix = ".LJTI";
       if (FixupExpr->getKind() == MCExpr::SymbolRef) {
         const MCSymbolRefExpr &SRE1 = cast<MCSymbolRefExpr>(*FixupExpr);
@@ -701,7 +700,8 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
       // Update the symbol reference for JT only for now.
       if (SymName.find(JTPrefix) != std::string::npos) {
         Fixup.setIsJumpTableRef(true);
-        Fixup.setSymbolRefFixupName(SymName.substr(JTPrefix.length(), SymName.length()));
+        Fixup.setSymbolRefFixupName(
+            SymName.substr(JTPrefix.length(), SymName.length()));
       }
     }
 
@@ -711,7 +711,6 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
   DF->setHasInstructions(STI);
   DF->getContents().append(Code.begin(), Code.end());
 
-  
   LLVM_DEBUG(dbgs() << "Prev MFBID " << ID << "\n");
   LLVM_DEBUG(dbgs() << "MInst: ");
   // Inst.dump();
@@ -725,17 +724,21 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
   std::set<std::string> succs = Inst.getSuccs();
   std::set<std::string> preds = Inst.getPreds();
   const std::vector<unsigned> &argSizes = MSI->getArgSizes();
-  DEBUG_WITH_TYPE("binbench", dbgs() << "Parent ID in ELFStreamer " << ID << "\n");
+  DEBUG_WITH_TYPE("binbench", dbgs()
+                                  << "Parent ID in ELFStreamer " << ID << "\n");
   DEBUG_WITH_TYPE("binbench", dbgs() << "NArgs ELFStreamer " << nargs << "\n");
   for (auto &argSize : argSizes) {
-    DEBUG_WITH_TYPE("binbench", dbgs() << "ArgSize ELFStreamer " << argSize << "\n");
+    DEBUG_WITH_TYPE("binbench",
+                    dbgs() << "ArgSize ELFStreamer " << argSize << "\n");
   }
   // Koo: Here combines the emitted data as MCDataFragment
   //      addMachineBasicBlockTag() keeps track of the IDs that identifies (MF+MBB) pair
   //      MCRelaxableFragment will be generating in MCObjectStreamer::EmitInstToFragment()
   unsigned EmittedBytes = Code.size();
-  DEBUG_WITH_TYPE("binbench", dbgs() << "EmittedBytes " << EmittedBytes << "\n");
-  DEBUG_WITH_TYPE("binbench", dbgs() << "Code: " << "\n");
+  DEBUG_WITH_TYPE("binbench", dbgs()
+                                  << "EmittedBytes " << EmittedBytes << "\n");
+  DEBUG_WITH_TYPE("binbench", dbgs() << "Code: "
+                                     << "\n");
 
   for (auto &C : Code) {
     DEBUG_WITH_TYPE("binbench", dbgs() << (unsigned int)(C) << " ");
@@ -750,7 +753,6 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
   // TODO: Akul
   // Do we get the IDs here?
 
-  
   // AKUL XXX: This might not be required
   if (ID.length() == 0)
     ID = MAI->latestParentID;
@@ -758,7 +760,8 @@ void MCELFStreamer::emitInstToData(const MCInst &Inst,
   DF->setLastParentTag(ID);
   DF->setNArgs(nargs);
   DF->addMachineBasicBlockTag(ID);
-  MAI->getBC()->updateByteCounter(ID, EmittedBytes, numFixups, /*isAlign=*/ false, /*isInline=*/ false);
+  MAI->getBC()->updateByteCounter(ID, EmittedBytes, numFixups,
+                                  /*isAlign=*/false, /*isInline=*/false);
   MAI->getFC()->updateFuncDetails(FunctionID, FunctionName, funcsize);
   // Akul: Should this be through DF?
   MAI->getBC()->setSuccs(ID, succs);

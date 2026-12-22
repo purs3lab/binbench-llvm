@@ -249,8 +249,8 @@ public:
   const std::string &getParentID() const { return parentID; }
   void setFunctionID(const std::string &funcid) const { FunctionID = funcid; }
   const std::string &getFunctionID() const { return FunctionID; }
-  void setFunctionSize(unsigned funcsize) const {FunctionSize = funcsize; }
-  unsigned getFunctionSize() const {return FunctionSize;}
+  void setFunctionSize(unsigned funcsize) const { FunctionSize = funcsize; }
+  unsigned getFunctionSize() const { return FunctionSize; }
   unsigned getNArgs() const { return nArgs; }
   /// Get scheduling itinerary of a CPU.
   InstrItineraryData getInstrItineraryForCPU(StringRef CPU) const;

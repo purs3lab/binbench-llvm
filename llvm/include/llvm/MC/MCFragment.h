@@ -25,7 +25,6 @@
 #include <string>
 #include <list>
 
-
 namespace llvm {
 
 class MCSection;
@@ -96,7 +95,7 @@ public:
   uint64_t getOffset() { return Offset; }
   const std::list<std::string> &getAllMBBs() const { return MBBIDs; }
   void addMachineBasicBlockTag(const std::string &T) {
-    for (auto it=MBBIDs.begin(); it!=MBBIDs.end(); ++it)
+    for (auto it = MBBIDs.begin(); it != MBBIDs.end(); ++it)
       if (T.compare(*it) == 0)
         return;
     MBBIDs.push_back(T);
@@ -265,7 +264,6 @@ public:
   MCDataFragment(MCSection *Sec = nullptr)
       : MCEncodedFragmentWithFixups<32, 4>(FT_Data, false, Sec) {}
 
-
   // Koo: Check out the last parentID in MCAssembler
   void setLastParentTag(const std::string &P) { ParentID = P; }
   const std::string &getLastParentTag() const { return ParentID; }
@@ -308,7 +306,6 @@ class MCRelaxableFragment : public MCEncodedFragmentWithFixups<8, 1> {
   //       These values can be re-evaluated
   unsigned alreadyRelaxedBytes = 0;
   unsigned fixupCtr = 0;
-
 
 public:
   MCRelaxableFragment(const MCInst &Inst, const MCSubtargetInfo &STI,

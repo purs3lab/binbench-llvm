@@ -73,7 +73,7 @@ class AArch64AsmPrinter : public AsmPrinter {
   AArch64MCInstLower MCInstLowering;
   StackMaps SM;
   FaultMaps FM;
-  BasicBlockCollector* BBC;
+  BasicBlockCollector *BBC;
   const AArch64Subtarget *STI;
   bool ShouldEmitWeakSwiftAsyncExtendedFramePointerFlags = false;
 
@@ -81,8 +81,8 @@ public:
   AArch64AsmPrinter(TargetMachine &TM, std::unique_ptr<MCStreamer> Streamer)
       : AsmPrinter(TM, std::move(Streamer)), MCInstLowering(OutContext, *this),
         SM(*this), FM(*this) {
-          BBC = new BasicBlockCollector();
-        }
+    BBC = new BasicBlockCollector();
+  }
 
   StringRef getPassName() const override { return "AArch64 Assembly Printer"; }
 
@@ -352,10 +352,12 @@ void AArch64AsmPrinter::emitSled(const MachineInstr &MI, SledKind Kind) {
   // Emit "B #32" instruction, which jumps over the next 28 bytes.
   // The operand has to be the number of 4-byte instructions to jump over,
   // including the current instruction.
-  EmitToStreamer(*OutStreamer, MCInstBuilder(AArch64::B).addImm(8).setMetaData(&MI));
+  EmitToStreamer(*OutStreamer,
+                 MCInstBuilder(AArch64::B).addImm(8).setMetaData(&MI));
 
   for (int8_t I = 0; I < NoopsInSledCount; I++)
-    EmitToStreamer(*OutStreamer, MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
+    EmitToStreamer(*OutStreamer,
+                   MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
 
   OutStreamer->emitLabel(Target);
   recordSled(CurSled, MI, Kind, 2);
@@ -382,7 +384,8 @@ void AArch64AsmPrinter::LowerHWASAN_CHECK_MEMACCESS(const MachineInstr &MI) {
 
   EmitToStreamer(*OutStreamer,
                  MCInstBuilder(AArch64::BL)
-                     .addExpr(MCSymbolRefExpr::create(Sym, OutContext)).setMetaData(&MI));
+                     .addExpr(MCSymbolRefExpr::create(Sym, OutContext))
+                     .setMetaData(&MI));
 }
 
 void AArch64AsmPrinter::emitHwasanMemaccessSymbols(Module &M) {
@@ -954,7 +957,8 @@ void AArch64AsmPrinter::LowerJumpTableDest(llvm::MCStreamer &OutStreamer,
   auto LabelExpr = MCSymbolRefExpr::create(Label, MF->getContext());
   EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::ADR)
                                   .addReg(DestReg)
-                                  .addExpr(LabelExpr).setMetaData(&MI));
+                                  .addExpr(LabelExpr)
+                                  .setMetaData(&MI));
 
   // Load the number of instruction-steps to offset from the label.
   unsigned LdrOpcode;
@@ -971,7 +975,8 @@ void AArch64AsmPrinter::LowerJumpTableDest(llvm::MCStreamer &OutStreamer,
                                   .addReg(TableReg)
                                   .addReg(EntryReg)
                                   .addImm(0)
-                                  .addImm(Size == 1 ? 0 : 1).setMetaData(&MI));
+                                  .addImm(Size == 1 ? 0 : 1)
+                                  .setMetaData(&MI));
 
   // Add to the already materialized base label address, multiplying by 4 if
   // compressed.
@@ -979,7 +984,8 @@ void AArch64AsmPrinter::LowerJumpTableDest(llvm::MCStreamer &OutStreamer,
                                   .addReg(DestReg)
                                   .addReg(DestReg)
                                   .addReg(ScratchReg)
-                                  .addImm(Size == 4 ? 0 : 2).setMetaData(&MI));
+                                  .addImm(Size == 4 ? 0 : 2)
+                                  .setMetaData(&MI));
 }
 
 void AArch64AsmPrinter::LowerMOPS(llvm::MCStreamer &OutStreamer,
@@ -1046,7 +1052,8 @@ void AArch64AsmPrinter::LowerSTACKMAP(MCStreamer &OutStreamer, StackMaps &SM,
 
   // Emit nops.
   for (unsigned i = 0; i < NumNOPBytes; i += 4)
-    EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
+    EmitToStreamer(OutStreamer,
+                   MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
 }
 
 // Lower a patchpoint of the form:
@@ -1071,18 +1078,23 @@ void AArch64AsmPrinter::LowerPATCHPOINT(MCStreamer &OutStreamer, StackMaps &SM,
     EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::MOVZXi)
                                     .addReg(ScratchReg)
                                     .addImm((CallTarget >> 32) & 0xFFFF)
-                                    .addImm(32).setMetaData(&MI));
+                                    .addImm(32)
+                                    .setMetaData(&MI));
     EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::MOVKXi)
                                     .addReg(ScratchReg)
                                     .addReg(ScratchReg)
                                     .addImm((CallTarget >> 16) & 0xFFFF)
-                                    .addImm(16).setMetaData(&MI));
+                                    .addImm(16)
+                                    .setMetaData(&MI));
     EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::MOVKXi)
                                     .addReg(ScratchReg)
                                     .addReg(ScratchReg)
                                     .addImm(CallTarget & 0xFFFF)
-                                    .addImm(0).setMetaData(&MI));
-    EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::BLR).addReg(ScratchReg).setMetaData(&MI));
+                                    .addImm(0)
+                                    .setMetaData(&MI));
+    EmitToStreamer(
+        OutStreamer,
+        MCInstBuilder(AArch64::BLR).addReg(ScratchReg).setMetaData(&MI));
   }
   // Emit padding.
   unsigned NumBytes = Opers.getNumPatchBytes();
@@ -1091,7 +1103,8 @@ void AArch64AsmPrinter::LowerPATCHPOINT(MCStreamer &OutStreamer, StackMaps &SM,
   assert((NumBytes - EncodedBytes) % 4 == 0 &&
          "Invalid number of NOP bytes requested!");
   for (unsigned i = EncodedBytes; i < NumBytes; i += 4)
-    EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
+    EmitToStreamer(OutStreamer,
+                   MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
 }
 
 void AArch64AsmPrinter::LowerSTATEPOINT(MCStreamer &OutStreamer, StackMaps &SM,
@@ -1100,7 +1113,8 @@ void AArch64AsmPrinter::LowerSTATEPOINT(MCStreamer &OutStreamer, StackMaps &SM,
   if (unsigned PatchBytes = SOpers.getNumPatchBytes()) {
     assert(PatchBytes % 4 == 0 && "Invalid number of NOP bytes requested!");
     for (unsigned i = 0; i < PatchBytes; i += 4)
-      EmitToStreamer(OutStreamer, MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
+      EmitToStreamer(OutStreamer,
+                     MCInstBuilder(AArch64::HINT).addImm(0).setMetaData(&MI));
   } else {
     // Lower call target and choose correct opcode
     const MachineOperand &CallTarget = SOpers.getCallTarget();
@@ -1290,7 +1304,7 @@ void AArch64AsmPrinter::emitInstruction(const MachineInstr *MI) {
       MovZ.addOperand(Hi_MCSym);
       MovZ.addOperand(MCOperand::createImm(16));
 
-      setMetaDataAArch64(MI, &MovZ); 
+      setMetaDataAArch64(MI, &MovZ);
       EmitToStreamer(*OutStreamer, MovZ);
 
       MCInst MovK;
@@ -1314,10 +1328,7 @@ void AArch64AsmPrinter::emitInstruction(const MachineInstr *MI) {
       TmpInst.addOperand(MCOperand::createReg(MI->getOperand(0).getReg()));
       TmpInst.addOperand(MCOperand::createImm(MI->getOperand(1).getImm()));
 
-
-
       setMetaDataAArch64(MI, &TmpInst);
-
 
       EmitToStreamer(*OutStreamer, TmpInst);
       return;
@@ -1390,8 +1401,6 @@ void AArch64AsmPrinter::emitInstruction(const MachineInstr *MI) {
     TmpInstDSB.setOpcode(AArch64::DSB);
     TmpInstDSB.addOperand(MCOperand::createImm(0xf));
 
-
-
     setMetaDataAArch64(MI, &TmpInstDSB);
     EmitToStreamer(*OutStreamer, TmpInstDSB);
     MCInst TmpInstISB;
@@ -1406,7 +1415,6 @@ void AArch64AsmPrinter::emitInstruction(const MachineInstr *MI) {
     // Print SB
     MCInst TmpInstSB;
     TmpInstSB.setOpcode(AArch64::SB);
-  
 
     setMetaDataAArch64(MI, &TmpInstSB);
     EmitToStreamer(*OutStreamer, TmpInstSB);
@@ -1433,7 +1441,7 @@ void AArch64AsmPrinter::emitInstruction(const MachineInstr *MI) {
     Adrp.setOpcode(AArch64::ADRP);
     Adrp.addOperand(MCOperand::createReg(AArch64::X0));
     Adrp.addOperand(SymTLSDesc);
-  
+
     setMetaDataAArch64(MI, &Adrp);
     EmitToStreamer(*OutStreamer, Adrp);
 

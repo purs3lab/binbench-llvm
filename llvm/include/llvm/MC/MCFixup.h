@@ -86,7 +86,6 @@ class MCFixup {
   /// The source location which gave rise to the fixup, if any.
   SMLoc Loc;
 
-
   // Koo
   std::string FixupParentID;
   bool isJumpTableRef = false;

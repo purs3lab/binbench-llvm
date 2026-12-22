@@ -559,7 +559,7 @@ public:
 
   // Akul : Porting essential stuctures that hold metadata before printing
   // Here we skip changes made for supporting inline assembly.
-  // To what extent do we want to support inline assembly? 
+  // To what extent do we want to support inline assembly?
   // Koo: Essential bookkeeping information for reordering in the future (installation time)
   // (a) MachineBasicBlocks (map)
   //    * MFID_MBBID: <size, offset, # of fixups within MBB, alignments, type, sectionName>
@@ -567,14 +567,14 @@ public:
   //    - The sectionOrdinal field is for C++ only; it tells current BBL belongs to which section!
   BasicBlockCollector *BC;
   FunctionCollector *FC;
-  mutable std::map<
-      std::string,
-      std::tuple<unsigned, unsigned, unsigned, unsigned, unsigned, unsigned,
-                 std::string, std::vector<std::string>,
-                 std::vector<std::string>>>
+  mutable std::map<std::string,
+                   std::tuple<unsigned, unsigned, unsigned, unsigned, unsigned,
+                              unsigned, std::string, std::vector<std::string>,
+                              std::vector<std::string>>>
       MachineBasicBlocks;
   // TODO: Define MachineFunctions
-  mutable std::map<std::string, std::tuple<unsigned, std::string>> MachineFunctions;
+  mutable std::map<std::string, std::tuple<unsigned, std::string>>
+      MachineFunctions;
   //    * MFID: fallThrough-ability
   mutable std::map<std::string, bool> canMBBFallThrough;
   //    * MachineFunctionID: size
@@ -604,8 +604,10 @@ public:
   //    * <offset, size, isRela, parentID, SymbolRefFixupName, isNewSection, secName, numJTEntries, JTEntrySz>
   //    - The last two elements are jump table information for FixupsText only,
   //      which allows for updating the jump table entries (relative values) with pic/pie-enabled.
-  mutable std::list<std::tuple<unsigned, unsigned, bool, std::string, std::string, bool, std::string, unsigned, unsigned>>
-          FixupsText, FixupsRodata, FixupsData, FixupsDataRel, FixupsInitArray;
+  mutable std::list<
+      std::tuple<unsigned, unsigned, bool, std::string, std::string, bool,
+                 std::string, unsigned, unsigned>>
+      FixupsText, FixupsRodata, FixupsData, FixupsDataRel, FixupsInitArray;
   //    - FixupsEhframe, FixupsExceptTable; (Not needed any more as a randomizer directly handles them later on)
   //    - Keep track of the latest ID when parent ID is unavailable
   mutable std::string latestParentID;
@@ -622,32 +624,35 @@ public:
   mutable unsigned assemBBLNo = 0;
   mutable unsigned specialCntPriorToFunc = 0;
 
-    // Update emittedBytes from either DataFragment, RelaxableFragment or AlignFragment
-  void updateByteCounter(std::string id, unsigned emittedBytes, unsigned numFixups, \
-                         bool isAlign, bool isInline) const {
+  // Update emittedBytes from either DataFragment, RelaxableFragment or AlignFragment
+  void updateByteCounter(std::string id, unsigned emittedBytes,
+                         unsigned numFixups, bool isAlign,
+                         bool isInline) const {
     // std::string id = std::to_string(fnid) + "_" + std::to_string(bbid);
     // Create the tuple for the MBB
     if (MachineBasicBlocks.count(id) == 0) {
       std::vector<std::string> succs;
       std::vector<std::string> preds;
-      MachineBasicBlocks[id] = std::make_tuple(0, 0, 0, 0, 0, 0, "", preds, succs);
+      MachineBasicBlocks[id] =
+          std::make_tuple(0, 0, 0, 0, 0, 0, "", preds, succs);
     }
 
     // Otherwise update MBB tuples
     std::get<0>(MachineBasicBlocks[id]) += emittedBytes; // Acutal size in MBB
-    std::get<5>(MachineBasicBlocks[id]) = nargs; // Acutal size in MBB
-    std::get<2>(MachineBasicBlocks[id]) += numFixups;    // Number of Fixups in MBB
+    std::get<5>(MachineBasicBlocks[id]) = nargs;         // Acutal size in MBB
+    std::get<2>(MachineBasicBlocks[id]) += numFixups; // Number of Fixups in MBB
     if (isAlign)
-      std::get<3>(MachineBasicBlocks[id]) += emittedBytes;  // Count NOPs in MBB
+      std::get<3>(MachineBasicBlocks[id]) += emittedBytes; // Count NOPs in MBB
 
     // If inlined, add the bytes in the next MBB instead of current one
     if (isInline)
       std::get<0>(MachineBasicBlocks[latestParentID]) -= emittedBytes;
   }
 
-  void updateFuncDetails(std::string id, std::string funcname, unsigned size) const {
+  void updateFuncDetails(std::string id, std::string funcname,
+                         unsigned size) const {
     if (MachineFunctions.count(id) == 0) {
-      MachineFunctions[id] = std::make_tuple(size, funcname); 
+      MachineFunctions[id] = std::make_tuple(size, funcname);
     }
     std::get<0>(MachineFunctions[id]) = size;
     std::get<1>(MachineFunctions[id]) = funcname;
@@ -658,19 +663,17 @@ public:
   }
 
   void setSuccs(std::string id, std::vector<std::string> succs) const {
-    std::get<8>(MachineBasicBlocks[id]) = succs; 
+    std::get<8>(MachineBasicBlocks[id]) = succs;
   }
 
   void setPreds(std::string id, std::vector<std::string> preds) const {
-    std::get<7>(MachineBasicBlocks[id]) = preds; 
+    std::get<7>(MachineBasicBlocks[id]) = preds;
   }
 
   // void setFunctionName(std::string id, std::string name) {
   // }
 
-  void setFunctionid(std::string id) {
-    latestFunctionID = id;
-  }
+  void setFunctionid(std::string id) { latestFunctionID = id; }
 
   /// Get the callee-saved register stack slot
   /// size in bytes.

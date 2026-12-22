@@ -32,28 +32,32 @@ typedef std::string MBBIDTYPE;
 typedef std::string MFIDTYPE;
 
 /// @brief Jump Table Type: <JumpTableID, <JumpTableSize, <JumpTableEntries>>>
-typedef std::map<std::string, std::tuple<unsigned, unsigned, std::list<std::string>>> JTTYPEWITHID;
+typedef std::map<std::string,
+                 std::tuple<unsigned, unsigned, std::list<std::string>>>
+    JTTYPEWITHID;
 
 /// @brief Fixup List Type: <offset, size, isRela, parentID, SymbolRefFixupName, isNewSection,
 ///    secName, numJTEntries, JTEntrySz>
 typedef std::list<std::tuple<unsigned, unsigned, bool, std::string, std::string,
-                           bool, std::string, unsigned, unsigned>> FIXUPTYPE;
-
+                             bool, std::string, unsigned, unsigned>>
+    FIXUPTYPE;
 
 /// Class that contains information about Machine Functions.
 class BMachineFunctionInfo {
 public:
-
   unsigned TotalSizeInBytes; ///< Total size of the function in bytes.
 
   std::string FunctionName; ///< Name of the function.
-  std::string ID; ///< Machine Function ID
+  std::string ID;           ///< Machine Function ID
 
   int NumArgs; ///< Number of arguments to the function.
-  std::vector<unsigned> ArgSizesInBits;  ///< list of the sizes of the arguments in bits.
-  std::map<std::string, std::tuple<std::string, int, unsigned>> LocalVars; ///< Map of local variables to their type, offset and sizes in bits.
+  std::vector<unsigned>
+      ArgSizesInBits; ///< list of the sizes of the arguments in bits.
+  std::map<std::string, std::tuple<std::string, int, unsigned>>
+      LocalVars; ///< Map of local variables to their type, offset and sizes in bits.
 
-  std::map<std::string, std::list<unsigned>> vTables; ///< Map of vtables to their entries.
+  std::map<std::string, std::list<unsigned>>
+      vTables; ///< Map of vtables to their entries.
 
   std::vector<std::string> ArgTypes;
 
@@ -61,19 +65,16 @@ public:
     TotalSizeInBytes = 0;
     FunctionName = "";
   }
-  virtual ~BMachineFunctionInfo() {
-  }
+  virtual ~BMachineFunctionInfo() {}
 };
 
 // TODO: currently unused, add to the base class
 class BClassInfo {
-  public:
-
+public:
   std::string ClassName; ///< Name of the class.
 
-  std::map<std::string, std::list<unsigned>> vTables; ///< Map of vtables to their entries.
-
-
+  std::map<std::string, std::list<unsigned>>
+      vTables; ///< Map of vtables to their entries.
 };
 
 /// @brief Container for BMachineFunctionInfo.
@@ -85,19 +86,21 @@ class MachineBasicBlocksInfo {
 public:
 
   unsigned TotalSizeInBytes; ///< Total size of the basic block in bytes.
-  unsigned Offset; ///< Offset of the basic block in the object file.
-  unsigned NumArgs; ///< Deprecated, to be removed.
-  unsigned NumFixUps; ///< Number of fixups in the basic block.
-  unsigned Alignments; ///< Alignment of the basic block.
+  unsigned Offset;           ///< Offset of the basic block in the object file.
+  unsigned NumArgs;          ///< Deprecated, to be removed.
+  unsigned NumFixUps;        ///< Number of fixups in the basic block.
+  unsigned Alignments;       ///< Alignment of the basic block.
 
   MBBINFOTYPE BBType; ///< Type can be NOTEND, END or ENDOFOBJECT.
 
   /// @brief Name of the section in which this basic block is present.
   std::string SectionName;
 
-  std::set<std::string> Predecessors; ///< Set of ids of predecessors of this basic blocks.
+  std::set<std::string>
+      Predecessors; ///< Set of ids of predecessors of this basic blocks.
 
-  std::set<std::string> Successors; ///< Set of ids of sucessesors of this basic block.
+  std::set<std::string>
+      Successors; ///< Set of ids of sucessesors of this basic block.
 
   MachineBasicBlocksInfo() {
     TotalSizeInBytes = Offset = NumArgs = NumFixUps = 0;
