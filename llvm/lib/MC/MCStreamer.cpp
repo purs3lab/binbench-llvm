@@ -44,7 +44,7 @@
 
 using namespace llvm;
 
-MCInst &setGenMetaData(const MachineInstr *MI, MCInst *Inst) {
+static MCInst &setGenMetaData(const MachineInstr *MI, MCInst *Inst) {
   std::set<std::string> Preds;
   std::set<std::string> Succs;
 

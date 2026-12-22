@@ -71,7 +71,7 @@ using namespace llvm;
 
 extern cl::opt<bool> EmitJalrReloc;
 
-MCInst &setMetaDataMips(const MachineInstr *MI, MCInst *Inst) {
+static MCInst &setMetaDataMips(const MachineInstr *MI, MCInst *Inst) {
   std::set<std::string> Preds;
   std::set<std::string> Succs;
 
