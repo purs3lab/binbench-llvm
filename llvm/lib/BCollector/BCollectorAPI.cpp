@@ -260,8 +260,7 @@ void BCollector::processFragment(MCSection &Sec, const MCAsmLayout &Layout,
     }
   }
   // The last ID Type is always the end of the object
-  MAI->getBC()->MachineBasicBlocks[prevID].BBType =
-      MBBINFOTYPE::ENDOFOBJECT;
+  MAI->getBC()->MachineBasicBlocks[prevID].BBType = MBBINFOTYPE::ENDOFOBJECT;
 }
 
 void BCollector::dumpJT(const JTTYPEWITHID &jumpTables, const MCAsmInfo *MAI) {
@@ -425,7 +424,8 @@ void BCollector::serializeReorderInfo(ShuffleInfo::ReorderInfo *ri,
     }
     const auto &argTypes = x.second.ArgTypes;
     for (auto const &argType : argTypes) {
-      DEBUG_WITH_TYPE("binbench", dbgs() << "Func Arg Type "<< argType << "\n");
+      DEBUG_WITH_TYPE("binbench", dbgs()
+                                      << "Func Arg Type " << argType << "\n");
       FunctionInfo->add_arg_types(argType);
     }
     const auto &localVars = x.second.LocalVars;
@@ -452,21 +452,21 @@ void BCollector::serializeReorderInfo(ShuffleInfo::ReorderInfo *ri,
 
   const auto &vTables = MAI->getFC()->getVT();
 
-  for (auto const &x: vTables) {
+  for (auto const &x : vTables) {
     ShuffleInfo::ReorderInfo_ClassInfo *ClassInfo = ri->add_class_proto();
 
     ClassInfo->set_vtable_name(x.first);
     for (auto const &entry : x.second) {
       ClassInfo->add_ventry(entry);
     }
-
   }
 
   ShuffleInfo::ReorderInfo_FixupInfo *fixupInfo = ri->add_fixup();
   setFixupInfo(fixupInfo, MAI);
 }
 
-void BCollector::setFixupInfo(ShuffleInfo::ReorderInfo_FixupInfo *fixupInfo, const MCAsmInfo *MAI) {
+void BCollector::setFixupInfo(ShuffleInfo::ReorderInfo_FixupInfo *fixupInfo,
+                              const MCAsmInfo *MAI) {
   setFixups(MAI->getBC()->FixupsText, fixupInfo, ".text");
   setFixups(MAI->getBC()->FixupsRodata, fixupInfo, ".rodata");
   setFixups(MAI->getBC()->FixupsData, fixupInfo, ".data");
