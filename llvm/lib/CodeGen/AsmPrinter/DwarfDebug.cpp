@@ -2192,6 +2192,32 @@ void DwarfDebug::skippedNonDebugFunction() {
 }
 
 // Gather and emit post-function debug information.
+/// Record the argument count, sizes and types of \p MF for the ground truth.
+/// This uses the symbol name because source names are not unique in C++, and
+/// constructor and destructor declarations have no linkage name.
+static void recordFunctionArgs(const MachineFunction &MF,
+                               const DISubprogram &SP, const MCAsmInfo &MAI) {
+  const DISubroutineType *SPTy = SP.getType();
+  if (!SPTy)
+    return;
+  DITypeRefArray Args = SPTy->getTypeArray();
+  FunctionCollector *FC = MAI.getFC();
+  std::string FuncName = MF.getName().str();
+  FC->updateArgDetails(FuncName, Args.size());
+
+  // Element 0 is the return type, so the arguments start at 1.
+  for (unsigned I = 1, E = Args.size(); I < E; ++I) {
+    const DIType *Arg = Args[I];
+    if (!Arg)
+      continue;
+    std::string ArgType = Arg->getName().str();
+    if (ArgType.empty())
+      ArgType = FC->checkDIType(Arg);
+    FC->addArgSizes(FuncName, Arg->getSizeInBits());
+    FC->updateArgTypes(FuncName, ArgType);
+  }
+}
+
 void DwarfDebug::endFunctionImpl(const MachineFunction *MF) {
   const DISubprogram *SP = MF->getFunction().getSubprogram();
 
@@ -2255,6 +2281,8 @@ void DwarfDebug::endFunctionImpl(const MachineFunction *MF) {
     }
     constructAbstractSubprogramScopeDIE(TheCU, AScope);
   }
+
+  recordFunctionArgs(*MF, *SP, *Asm->MAI);
 
   ProcessedSPNodes.insert(SP);
   DIE &ScopeDIE = TheCU.constructSubprogramScopeDIE(SP, FnScope);

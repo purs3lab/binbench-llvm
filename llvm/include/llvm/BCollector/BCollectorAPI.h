@@ -418,6 +418,12 @@ public:
   void addArgSizes(const std::string &funcname, unsigned argsize) {
     DEBUG_WITH_TYPE("binbench", dbgs() << "For Func " << funcname
                                        << "ArgSize: " << argsize << "\n");
+    // check if name is in the map
+    if (NametoMFID.find(funcname) == NametoMFID.end()) {
+      DEBUG_WITH_TYPE("binbench",
+                      dbgs() << "Function not found: " << funcname << "\n");
+      return;
+    }
     MachineFunctions[NametoMFID[funcname]].ArgSizesInBits.push_back(argsize);
   }
 
