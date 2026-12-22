@@ -804,7 +804,7 @@ void DwarfUnit::constructTypeDIE(DIE &Buffer, const DIDerivedType *DTy) {
 }
 
 void DwarfUnit::constructSubprogramArguments(DIE &Buffer, DITypeRefArray Args) {
-  // Akul  - XXX: This is just how indexing works, verified with gdb
+  // Element 0 is the return type, so the arguments start at 1.
   for (unsigned i = 1, N = Args.size(); i < N; ++i) {
     const DIType *Ty = Args[i];
     if (!Ty) {
@@ -1244,8 +1244,6 @@ void DwarfUnit::applySubprogramAttributes(const DISubprogram *SP, DIE &SPDie,
   bool SkipSPSourceLocation = SkipSPAttributes &&
                               !CUNode->getDebugInfoForProfiling();
   if (!SkipSPSourceLocation)
-    // Akul follow execution
-
     if (applySubprogramDefinitionAttributes(SP, SPDie, SkipSPAttributes))
       return;
 
@@ -1286,40 +1284,31 @@ void DwarfUnit::applySubprogramAttributes(const DISubprogram *SP, DIE &SPDie,
 
   // Add a return type. If this is a type like a C/C++ void type we don't add a
   // return type.
-  // TODO: add instrumention here instead
-  // const auto &MSI = TM.getMCSubtargetInfo();
   const auto &MAI = TM.getMCAsmInfo();
-  int nargs = Args.size();
+  int NumArgs = Args.size();
+  std::string FuncName = SP->getName().str();
 
-  if (nargs < 0)
-    nargs = -1;
-  auto FuncName = SP->getName().str();
-
-  // funcName must be unique
-  if (FuncName.length() == 0)
+  // FuncName must be unique.
+  if (FuncName.empty())
     FuncName = "func_" + std::to_string(SP->getLine());
 
-  MAI->getFC()->updateArgDetails(FuncName, nargs);
+  MAI->getFC()->updateArgDetails(FuncName, NumArgs);
 
-  // Akul : XXX Stay consistant with how you iterate Args.size()
-  for (int i = 1; i < nargs; ++i) {
-    auto arg = Args[i];
-    if (arg == nullptr)
+  // Element 0 is the return type, so the arguments start at 1.
+  for (int I = 1; I < NumArgs; ++I) {
+    const DIType *Arg = Args[I];
+    if (!Arg)
       continue;
-    const auto &argSize = arg->getSizeInBits();
-    if (argSize == 0) {
-      // auto new_argsize =
+    uint64_t ArgSize = Arg->getSizeInBits();
+    if (ArgSize == 0)
       DEBUG_WITH_TYPE("binbench", dbgs() << "Found arg with size 0 in "
                                          << FuncName << "\n");
-    }
 
-    auto ArgType = arg->getName().str();
+    std::string ArgType = Arg->getName().str();
+    if (ArgType.empty())
+      ArgType = MAI->getFC()->checkDIType(Arg);
 
-    if (ArgType == "") {
-      ArgType = MAI->getFC()->checkDIType(arg);
-    }
-
-    MAI->getFC()->addArgSizes(FuncName, argSize);
+    MAI->getFC()->addArgSizes(FuncName, ArgSize);
     MAI->getFC()->updateArgTypes(FuncName, ArgType);
     DEBUG_WITH_TYPE("binbench",
                     dbgs() << "Found arg with type " << ArgType << "\n");
@@ -1336,7 +1325,6 @@ void DwarfUnit::applySubprogramAttributes(const DISubprogram *SP, DIE &SPDie,
       DIELoc *Block = getDIELoc();
       addUInt(*Block, dwarf::DW_FORM_data1, dwarf::DW_OP_constu);
       addUInt(*Block, dwarf::DW_FORM_udata, SP->getVirtualIndex());
-      // // TODO: intercept vtable info here
       DEBUG_WITH_TYPE(
           "binbench",
           dbgs() << "3. Found vtable address for function " << FuncName
