@@ -852,7 +852,6 @@ void ELFWriter::writeSectionData(const MCAssembler &Asm, MCSection &Sec,
     return;
   }
 
-
   auto &MC = Asm.getContext();
   const auto &MAI = MC.getAsmInfo();
 

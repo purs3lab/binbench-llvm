@@ -132,7 +132,6 @@ public:
 
   void emitLabel(MCSymbol *Symbol, SMLoc Loc = SMLoc()) override;
 
-
   // Koo
   void EmitRand() override;
   void setObjTmpName(const StringRef tmpFileName) override;

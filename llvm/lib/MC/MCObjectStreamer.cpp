@@ -45,10 +45,9 @@ MCObjectStreamer::MCObjectStreamer(MCContext &Context,
     setAllowAutoPadding(Assembler->getBackend().allowAutoPadding());
 }
 
-
 // Koo Akul
 void MCObjectStreamer::EmitRand() {
-    // Nothing to define here: Will define for ELF only at this time
+  // Nothing to define here: Will define for ELF only at this time
 }
 
 // Koo
@@ -487,7 +486,6 @@ void MCObjectStreamer::emitInstToFragment(const MCInst &Inst,
   // during relaxation.
   MCRelaxableFragment *IF = new MCRelaxableFragment(Inst, STI);
 
-
   // Koo: Process the parent of this instruction when emitting to a separate fragment
   std::string ID = Inst.getParentID();
   MCAssembler &Assembler = getAssembler();
@@ -498,7 +496,6 @@ void MCObjectStreamer::emitInstToFragment(const MCInst &Inst,
   IF->addMachineBasicBlockTag(ID);
   MAI->latestParentID = ID;
 
-
   insert(IF);
 
   SmallString<128> Code;
@@ -507,7 +504,6 @@ void MCObjectStreamer::emitInstToFragment(const MCInst &Inst,
                                                 STI);
   IF->getContents().append(Code.begin(), Code.end());
 
-
   // Koo: also see the overwritten function of the derived class; i.e. MCELFStreamer::EmitInstToData()
   // [Note] At this point MCRelaxableFragment has not been relaxed yet
   //        Thus updateByteCounter() collect the final bytes at MCAssembler::relaxInstruction()
@@ -515,7 +511,6 @@ void MCObjectStreamer::emitInstToFragment(const MCInst &Inst,
   // errs() << "MCObjectStreamer::EmitInstToData " << Code.size() << "B, STI: " << STI.getByteCtr() << "B\n";
   IF->getInst().setByteCtr(Code.size());
   IF->getInst().setFixupCtr(1);
-
 }
 
 #ifndef NDEBUG

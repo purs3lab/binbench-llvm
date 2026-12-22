@@ -23,7 +23,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include <tuple>    // Koo Akul
+#include <tuple> // Koo Akul
 #include <string>
 #include <set>
 namespace llvm {
@@ -226,8 +226,8 @@ public:
   const std::string &getParentID() const { return parentID; }
   void setFunctionID(const std::string &funcid) const { FunctionID = funcid; }
   const std::string &getFunctionID() const { return FunctionID; }
-  void setFunctionSize(unsigned funcsize) const {FunctionSize = funcsize; }
-  unsigned getFunctionSize() const {return FunctionSize;}
+  void setFunctionSize(unsigned funcsize) const { FunctionSize = funcsize; }
+  unsigned getFunctionSize() const { return FunctionSize; }
   unsigned getNArgs() const { return nArgs; }
   void setParentID(const std::string &P) { parentID = P; }
 

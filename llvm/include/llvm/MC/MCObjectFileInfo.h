@@ -27,7 +27,6 @@
 #include <string>
 #include <tuple>
 
-
 namespace llvm {
 // class MCContext;
 class MCSection;
@@ -275,7 +274,9 @@ public:
 
   // Koo - Contains all JumpTables whose entries consist of the target MFs and MBBs
   //<MachineFunctionIdx_JumpTableIdx> - <(EntryKind, EntrySize, Entries[MFID_MBBID])>
-  mutable std::map<std::string, std::tuple<unsigned, unsigned, std::list<std::string>>> JumpTableTargets;
+  mutable std::map<std::string,
+                   std::tuple<unsigned, unsigned, std::list<std::string>>>
+      JumpTableTargets;
 
   const std::map<std::string,
                  std::tuple<unsigned, unsigned, std::list<std::string>>> &
