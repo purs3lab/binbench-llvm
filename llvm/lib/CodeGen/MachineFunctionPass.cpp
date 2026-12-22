@@ -86,9 +86,6 @@ bool MachineFunctionPass::runOnFunction(Function &F) {
 
   bool RV = runOnMachineFunction(MF);
 
-
-
-
   // Koo: collect the canFallThrough info per each MBB here
   for (MachineFunction::iterator I = MF.begin(), E = MF.end(); I != E; ++I) {
     MachineBasicBlock *MBB = &*I;
@@ -97,7 +94,6 @@ bool MachineFunctionPass::runOnFunction(Function &F) {
         std::to_string(MBB->getNumber());
     MF.canMBBFallThrough[ID] = MBB->canFallThrough();
   }
-
 
   if (ShouldEmitSizeRemarks) {
     // We wanted size remarks. Check if there was a change to the number of

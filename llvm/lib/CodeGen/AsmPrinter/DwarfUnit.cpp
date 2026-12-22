@@ -1319,14 +1319,14 @@ void DwarfUnit::applySubprogramAttributes(const DISubprogram *SP, DIE &SPDie,
 
     auto ArgType = arg->getName().str();
 
-    
-    if(ArgType == "") {
-        ArgType = MAI->getFC()->checkDIType(arg);
+    if (ArgType == "") {
+      ArgType = MAI->getFC()->checkDIType(arg);
     }
 
     MAI->getFC()->addArgSizes(FuncName, argSize);
     MAI->getFC()->updateArgTypes(FuncName, ArgType);
-    DEBUG_WITH_TYPE("binbench", dbgs() << "Found arg with type " << ArgType << "\n" );
+    DEBUG_WITH_TYPE("binbench",
+                    dbgs() << "Found arg with type " << ArgType << "\n");
   }
 
   if (Args.size())
@@ -1349,8 +1349,8 @@ void DwarfUnit::applySubprogramAttributes(const DISubprogram *SP, DIE &SPDie,
                  << " Containing Class : " << SP->getContainingType()->getName()
                  << "Address: " << SP->getName() << " \n");
 
-      MAI->getFC()->addVTableEntry(SP->getContainingType()->getName().str()
-              ,SP->getLinkageName().str());
+      MAI->getFC()->addVTableEntry(SP->getContainingType()->getName().str(),
+                                   SP->getLinkageName().str());
       addBlock(SPDie, dwarf::DW_AT_vtable_elem_location, Block);
     }
     ContainingTypeMap.insert(std::make_pair(&SPDie, SP->getContainingType()));
